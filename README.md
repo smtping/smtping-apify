@@ -1,4 +1,4 @@
-# SMTPing Email Verifier: 13 verdicts, from $0.15 per 1,000
+# SMTPing Email Verifier: 14 verdicts, from $0.15 per 1,000
 
 Verify and clean email lists before you send. Most verifiers stop at valid, invalid and catch-all. SMTPing also flags **spamtraps, complainers, spambots, blacklisted domains and disposables**, the addresses that pass a basic SMTP check and still damage your sender reputation.
 

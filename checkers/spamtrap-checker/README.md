@@ -48,7 +48,7 @@ On a 27,850-address B2B list, 150 spamtraps (0.5%) were found; a standard valid/
 
 ## Need the full picture?
 
-This Actor runs one check. For a complete verdict on every address (valid, invalid, catch-all, spamtrap, complainer, spambot, disposable, typo and more, 13 verdicts in total), use [SMTPing Email Verifier](https://apify.com/smtping/email-verifier).
+This Actor runs one check. For a complete verdict on every address (valid, invalid, catch-all, spamtrap, complainer, spambot, disposable, no-reply, risky legacy and more, 14 verdicts in total), use [SMTPing Email Verifier](https://apify.com/smtping/email-verifier).
 
 Other SMTPing checkers on Apify: [Disposable Email Checker](https://apify.com/smtping/disposable-email-checker), [Spam Complainer Checker](https://apify.com/smtping/complainer-checker), [Spambot & Bot Click Checker](https://apify.com/smtping/spambot-checker).
 
