@@ -19,11 +19,15 @@ const VERDICTS = {
   no_reply:       ['do_not_send', 'Remove, no-reply address that never reads mail'],
   typo:           ['do_not_send', 'Remove or correct, misspelled domain'],
 };
+const SERVER_BANDS = { safe: 'safe', judgement: 'judgement', avoid: 'do_not_send' };
 const classify = (r) => {
   const s = String(r.status || '').toLowerCase().replace(/-/g, '_');
   const key = s === 'catch_all' ? 'catchall' : s;
   const [band, action] = VERDICTS[key] || (s === 'error' ? ['error', 'Request failed, retry'] : ['judgement', 'Review manually']);
-  return { ...r, band, action };
+  // The API decides the band (it may move an address, e.g. a mistyped domain); the map above is the fallback and gives the action.
+  const server = SERVER_BANDS[r.band];
+  if (!server || server === band) return { ...r, band, action };
+  return { ...r, band: server, action: r.didYouMean ? `Check the domain, did you mean ${r.didYouMean}` : 'Review manually' };
 };
 
 await Actor.init();

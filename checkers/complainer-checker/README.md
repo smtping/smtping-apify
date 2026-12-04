@@ -40,7 +40,7 @@ On a 27,850-address B2B list, 76 complainers were found, all of them deliverable
 
 ## Need the full picture?
 
-This Actor runs one check. For a complete verdict on every address (valid, invalid, catch-all, spamtrap, complainer, spambot, disposable, typo and more, 13 verdicts in total), use [SMTPing Email Verifier](https://apify.com/smtping/email-verifier).
+This Actor runs one check. For a complete verdict on every address (valid, invalid, catch-all, spamtrap, complainer, spambot, disposable, no-reply, risky legacy and more, 14 verdicts in total), use [SMTPing Email Verifier](https://apify.com/smtping/email-verifier).
 
 Other SMTPing checkers on Apify: [Spamtrap Checker](https://apify.com/smtping/spamtrap-checker), [Disposable Email Checker](https://apify.com/smtping/disposable-email-checker), [Spambot & Bot Click Checker](https://apify.com/smtping/spambot-checker).
 
