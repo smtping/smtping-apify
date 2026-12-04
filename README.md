@@ -29,14 +29,15 @@ From 50 addresses, the Actor submits one bulk job (up to 100,000 per run) and sh
 | --- | --- |
 | `valid` | Mailbox exists and accepts mail |
 | `alias` | Privacy alias forwarding to a real mailbox |
+| `valid_catchall` | Catch-all domain, but our checks confirmed this address |
 
 ### judgement: decide per campaign
 
 | Verdict | Meaning | Recommended action |
 | --- | --- | --- |
 | `catchall` | Domain accepts every address, this mailbox cannot be confirmed | Send to engaged contacts, exclude from cold outreach |
-| `valid_catchall` | Catch-all domain with positive signals for this address | Lower risk than `catchall` |
 | `unknown` | No usable answer (greylisting, timeouts) | Retry in a few hours; not charged |
+| `risky_legacy` | Old email domain few people still use (aol.fr, wanadoo.fr...); the mailbox could not be confirmed and most are dead | Send to recently engaged contacts only; charged |
 
 ### do_not_send: remove
 
@@ -49,6 +50,7 @@ From 50 addresses, the Actor submits one bulk job (up to 100,000 per run) and sh
 | `complainer` | History of marking mail as spam |
 | `spambot` | Automated clicker that inflates engagement metrics |
 | `inbox_full` | Mailbox over quota; mail bounces |
+| `no_reply` | No-reply address (noreply@, donotreply@...): nobody reads it |
 | `typo` | Misspelled domain (gmial.com); correct it or remove |
 
 Real example, a 27,850-address B2B list: 150 spamtraps (0.5%), 76 complainers and 24 spambots, none of which a basic valid/invalid check would remove.

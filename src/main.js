@@ -6,8 +6,9 @@ const VERDICTS = {
   valid:          ['safe', 'Send'],
   alias:          ['safe', 'Send, privacy alias forwarding to a real mailbox'],
   catchall:       ['judgement', 'Send to engaged contacts only, exclude from cold outreach'],
-  valid_catchall: ['judgement', 'Catch-all domain with positive signals, lower risk'],
+  valid_catchall: ['safe', 'Send, catch-all domain but this address was confirmed'],
   unknown:        ['judgement', 'No usable answer, retry in a few hours (not charged)'],
+  risky_legacy:   ['judgement', 'Old email domain, mailbox not confirmed and probably dead: engaged contacts only'],
   invalid:        ['do_not_send', 'Remove, will bounce'],
   spamtrap:       ['do_not_send', 'Remove immediately, spamtrap'],
   disposable:     ['do_not_send', 'Remove, throwaway address'],
@@ -15,6 +16,7 @@ const VERDICTS = {
   complainer:     ['do_not_send', 'Remove, history of spam complaints'],
   spambot:        ['do_not_send', 'Remove, automated clicker'],
   inbox_full:     ['do_not_send', 'Remove, mailbox over quota, will bounce'],
+  no_reply:       ['do_not_send', 'Remove, no-reply address that never reads mail'],
   typo:           ['do_not_send', 'Remove or correct, misspelled domain'],
 };
 const classify = (r) => {
