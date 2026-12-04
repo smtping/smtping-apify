@@ -28,7 +28,7 @@
     "outputFilter": {
       "title": "Rows to keep in the dataset",
       "type": "string",
-      "description": "safe = valid and alias only. safe_judgement also keeps catchall, valid_catchall and unknown. all keeps everything, including do_not_send rows.",
+      "description": "safe = valid and alias only. safe_judgement also keeps catchall, valid_catchall, unknown and risky_legacy. all keeps everything, including do_not_send rows.",
       "editor": "select",
       "enum": [
         "all",

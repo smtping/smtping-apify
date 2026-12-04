@@ -8,6 +8,7 @@ const VERDICTS = {
   catchall:       ['judgement', 'Send to engaged contacts only, exclude from cold outreach'],
   valid_catchall: ['judgement', 'Catch-all domain with positive signals, lower risk'],
   unknown:        ['judgement', 'No usable answer, retry in a few hours (not charged)'],
+  risky_legacy:   ['judgement', 'Old email domain, mailbox not confirmed and probably dead: engaged contacts only'],
   invalid:        ['do_not_send', 'Remove, will bounce'],
   spamtrap:       ['do_not_send', 'Remove immediately, spamtrap'],
   disposable:     ['do_not_send', 'Remove, throwaway address'],

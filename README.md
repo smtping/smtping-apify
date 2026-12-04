@@ -37,6 +37,7 @@ From 50 addresses, the Actor submits one bulk job (up to 100,000 per run) and sh
 | `catchall` | Domain accepts every address, this mailbox cannot be confirmed | Send to engaged contacts, exclude from cold outreach |
 | `valid_catchall` | Catch-all domain with positive signals for this address | Lower risk than `catchall` |
 | `unknown` | No usable answer (greylisting, timeouts) | Retry in a few hours; not charged |
+| `risky_legacy` | Old email domain few people still use (aol.fr, wanadoo.fr...); the mailbox could not be confirmed and most are dead | Send to recently engaged contacts only; charged |
 
 ### do_not_send: remove
 
