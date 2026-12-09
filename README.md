@@ -21,6 +21,53 @@ The Actor is free. Verifications use credits on your SMTPing account.
 
 From 50 addresses, the Actor submits one bulk job (up to 100,000 per run) and shows live progress.
 
+## Modes
+
+The `mode` input picks what the Actor does. The default is `verify`, the full verification described below; nothing changes for existing runs.
+
+| Mode | What it does | Credits |
+| --- | --- | --- |
+| `verify` (default) | Full verification, one of 14 verdicts per address | 1 per address, free when unknown |
+| `offline` | No SMTP connection: checks the address against our lists (syntax, MX, spamtrap, complainer, blacklist, spambot, disposable, typo, role) and earlier verifications | 1 for a reject or an earlier verdict, free when unknown |
+| `catchall` | Tells whether the domain accepts every address. Each domain is checked once and every row of that domain gets its answer. Lines may be addresses or bare domains | 1 per domain, free when cached or unknown |
+
+In `offline` and `catchall` modes each dataset row carries the API fields unchanged (no `band` or `action`), and **Rows to keep** and **Bulk threshold** do not apply. Use the `offline` or `catchall` dataset view in the Output tab.
+
+Offline row:
+
+```json
+{
+  "email": "info@example.com",
+  "domain": "example.com",
+  "status": "reject",
+  "reasons": ["role"],
+  "source": "lists",
+  "verifiedAt": null,
+  "creditsCharged": 1,
+  "remainingCredits": 4210
+}
+```
+
+`status` is `reject`, the verdict of an earlier full verification (`source` is `history`, with `verifiedAt`), or `unknown`.
+
+Catch-all row (the input address is added as `email`, null for a bare domain):
+
+```json
+{
+  "email": "john@example.com",
+  "domain": "example.com",
+  "check": "catchall",
+  "result": "catchall",
+  "matched": true,
+  "source": "smtp-probe",
+  "checkedAt": "2026-12-09T10:00:00Z",
+  "creditsCharged": 1,
+  "remainingCredits": 4209
+}
+```
+
+`result` is `catchall`, `not_catchall` or `unknown`; `source` is `smtp-probe` or `cache`.
+
 ## Verdicts and groups
 
 ### safe: send
@@ -57,7 +104,7 @@ Real example, a 27,850-address B2B list: 150 spamtraps (0.5%), 76 complainers an
 
 ## Output
 
-One dataset row per address:
+In `verify` mode, one dataset row per address:
 
 ```json
 {
@@ -80,10 +127,12 @@ The `SUMMARY` record in the key-value store gives counts per group and per verdi
 | Field | Description |
 | --- | --- |
 | SMTPing API key | Required, stored as a secret |
-| Email addresses | One per line; duplicates removed |
+| Mode | `verify` (default), `offline` or `catchall` |
+| Email addresses | One per line; duplicates removed. In `catchall` mode a line may be a bare domain |
 | List URL | Public CSV or TXT; every address found is verified |
-| Rows to keep | `all`, `safe_judgement` or `safe` |
-| Bulk threshold | Size from which one bulk job is used (default 50) |
+| Rows to keep | `all`, `safe_judgement` or `safe` (verify mode) |
+| Bulk threshold | Size from which one bulk job is used (default 50, verify mode) |
+| Concurrency | Parallel single calls (default 5) |
 
 ## Links
 

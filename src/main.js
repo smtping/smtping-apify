@@ -1,5 +1,6 @@
 import { Actor, log } from 'apify';
 import Smtping, { isEmail, AuthenticationError, InsufficientCreditsError } from '@smtping/sdk';
+import { MODES, isDomain, runOffline, runCatchall, summarize } from './modes.js';
 
 // Verdict map, aligned with https://smtping.com/docs#result
 const VERDICTS = {
@@ -35,6 +36,7 @@ await Actor.init();
 const input = (await Actor.getInput()) || {};
 const {
   apiKey,
+  mode = 'verify',
   emails = [],
   fileUrl,
   outputFilter = 'all',
@@ -43,6 +45,7 @@ const {
 } = input;
 
 if (!apiKey) await Actor.fail('Missing SMTPing API key. Get one at https://smtping.com/pricing');
+if (!MODES.includes(mode)) await Actor.fail(`Unknown mode "${mode}". Use one of: ${MODES.join(', ')}`);
 
 const EMAIL_RE = /[^\s,;<>"']+@[^\s,;<>"']+\.[a-z]{2,}/gi;
 let raw = [...emails];
@@ -54,11 +57,40 @@ if (fileUrl) {
   raw = raw.concat((await res.text()).match(EMAIL_RE) || []);
 }
 
-const list = [...new Set(raw.map((e) => String(e || '').trim().toLowerCase()).filter(isEmail))];
-if (!list.length) await Actor.fail('No valid email address found in the input.');
-log.info(`${list.length} unique addresses to verify`);
+// In catchall mode a line may also be a bare domain.
+const accepted = mode === 'catchall' ? (v) => isEmail(v) || isDomain(v) : isEmail;
+const list = [...new Set(raw.map((e) => String(e || '').trim().toLowerCase()).filter(accepted))];
+if (!list.length) await Actor.fail(mode === 'catchall' ? 'No valid email address or domain found in the input.' : 'No valid email address found in the input.');
+log.info(`${list.length} unique ${mode === 'catchall' ? 'addresses or domains' : 'addresses'} to check (mode: ${mode})`);
 
-const client = new Smtping({ apiKey, userAgent: 'smtping-apify/1.0.0' });
+const client = new Smtping({ apiKey, userAgent: 'smtping-apify/1.1.0' });
+
+if (mode !== 'verify') {
+  // Offline and catch-all: one row per input line with the API fields unchanged (no band, no action).
+  // Bulk threshold and the row filter apply to verify mode only.
+  const isFatal = (err) => err instanceof AuthenticationError || err instanceof InsufficientCreditsError;
+  let rows, summary;
+  try {
+    if (mode === 'offline') {
+      rows = await runOffline(client, list, { concurrency, isFatal });
+      summary = summarize('offline', rows);
+    } else {
+      const out = await runCatchall(client, list, { concurrency, isFatal });
+      rows = out.rows;
+      summary = summarize('catchall', rows, { domains: out.domains }, out.answers);
+    }
+  } catch (err) {
+    if (err instanceof AuthenticationError) await Actor.fail('Invalid SMTPing API key.');
+    if (err instanceof InsufficientCreditsError) await Actor.fail('Not enough SMTPing credits. Top up at https://smtping.com/pricing');
+    throw err;
+  }
+  await Actor.pushData(rows);
+  await Actor.setValue('SUMMARY', summary);
+  await Actor.setStatusMessage(`Done: ${summary.total} rows, ${summary.creditsCharged} credits charged`, { isStatusMessageTerminal: true });
+  log.info('Summary', summary);
+  await Actor.exit();
+}
+
 const keep = {
   all: () => true,
   safe_judgement: (r) => r.band === 'safe' || r.band === 'judgement',
