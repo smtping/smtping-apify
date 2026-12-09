@@ -58,6 +58,100 @@
           }
         }
       }
+    },
+    "offline": {
+      "title": "Offline check",
+      "transformation": {
+        "fields": [
+          "email",
+          "domain",
+          "status",
+          "reasons",
+          "source",
+          "verifiedAt",
+          "creditsCharged"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "email": {
+            "label": "Email",
+            "format": "text"
+          },
+          "domain": {
+            "label": "Domain",
+            "format": "text"
+          },
+          "status": {
+            "label": "Status",
+            "format": "text"
+          },
+          "reasons": {
+            "label": "Reasons",
+            "format": "array"
+          },
+          "source": {
+            "label": "Source",
+            "format": "text"
+          },
+          "verifiedAt": {
+            "label": "Verified at",
+            "format": "date"
+          },
+          "creditsCharged": {
+            "label": "Credits charged",
+            "format": "number"
+          }
+        }
+      }
+    },
+    "catchall": {
+      "title": "Catch-all check",
+      "transformation": {
+        "fields": [
+          "email",
+          "domain",
+          "result",
+          "matched",
+          "source",
+          "checkedAt",
+          "creditsCharged"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "email": {
+            "label": "Email",
+            "format": "text"
+          },
+          "domain": {
+            "label": "Domain",
+            "format": "text"
+          },
+          "result": {
+            "label": "Result",
+            "format": "text"
+          },
+          "matched": {
+            "label": "Catch-all",
+            "format": "boolean"
+          },
+          "source": {
+            "label": "Source",
+            "format": "text"
+          },
+          "checkedAt": {
+            "label": "Checked at",
+            "format": "date"
+          },
+          "creditsCharged": {
+            "label": "Credits charged",
+            "format": "number"
+          }
+        }
+      }
     }
   }
 }

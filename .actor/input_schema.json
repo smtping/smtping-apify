@@ -10,10 +10,27 @@
       "editor": "textfield",
       "isSecret": true
     },
+    "mode": {
+      "title": "Mode",
+      "type": "string",
+      "description": "verify (default): full verification, one of 14 verdicts per address, as before. offline: no SMTP connection, the address is checked against our lists (syntax, MX, spamtrap, complainer, blacklist, spambot, disposable, typo, role) and earlier verifications; 1 credit for a reject or an earlier verdict, free when unknown. catchall: tells whether the domain accepts every address; each domain is checked once and every row of that domain gets its answer; 1 credit per domain, free when cached or unknown; lines may also be bare domains. In offline and catchall modes the dataset rows carry the API fields unchanged and the row filter and bulk threshold do not apply.",
+      "editor": "select",
+      "enum": [
+        "verify",
+        "offline",
+        "catchall"
+      ],
+      "enumTitles": [
+        "Verify (full verification)",
+        "Offline check (lists and history, no SMTP)",
+        "Catch-all check (per domain)"
+      ],
+      "default": "verify"
+    },
     "emails": {
       "title": "Email addresses",
       "type": "array",
-      "description": "One address per line. Duplicates and malformed lines are removed.",
+      "description": "One address per line. Duplicates and malformed lines are removed. In catchall mode a line may also be a bare domain (example.com).",
       "editor": "stringList",
       "prefill": [
         "john@example.com"
@@ -28,7 +45,7 @@
     "outputFilter": {
       "title": "Rows to keep in the dataset",
       "type": "string",
-      "description": "safe = valid, valid_catchall and alias. safe_judgement also keeps catchall, unknown and risky_legacy. all keeps everything, including do_not_send rows.",
+      "description": "safe = valid, valid_catchall and alias. safe_judgement also keeps catchall, unknown and risky_legacy. all keeps everything, including do_not_send rows. Verify mode only.",
       "editor": "select",
       "enum": [
         "all",
@@ -45,16 +62,16 @@
     "bulkThreshold": {
       "title": "Bulk threshold",
       "type": "integer",
-      "description": "Lists at or above this size use one bulk job instead of single calls.",
+      "description": "Verify mode only: lists at or above this size use one bulk job instead of single calls.",
       "editor": "number",
       "minimum": 1,
       "maximum": 100000,
       "default": 50
     },
     "concurrency": {
-      "title": "Concurrency (single mode)",
+      "title": "Concurrency (single calls)",
       "type": "integer",
-      "description": "Parallel single verifications for small lists.",
+      "description": "Parallel single calls: verify mode for small lists, and offline and catchall modes.",
       "editor": "number",
       "minimum": 1,
       "maximum": 20,
