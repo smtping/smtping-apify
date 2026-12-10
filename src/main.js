@@ -1,6 +1,7 @@
 import { Actor, log } from 'apify';
 import Smtping, { isEmail, AuthenticationError, InsufficientCreditsError } from '@smtping/sdk';
 import { MODES, isDomain, runOffline, runCatchall, summarize } from './modes.js';
+import { progressMessage } from './progress.js';
 
 // Verdict map, aligned with https://smtping.com/docs#result
 const VERDICTS = {
@@ -63,7 +64,7 @@ const list = [...new Set(raw.map((e) => String(e || '').trim().toLowerCase()).fi
 if (!list.length) await Actor.fail(mode === 'catchall' ? 'No valid email address or domain found in the input.' : 'No valid email address found in the input.');
 log.info(`${list.length} unique ${mode === 'catchall' ? 'addresses or domains' : 'addresses'} to check (mode: ${mode})`);
 
-const client = new Smtping({ apiKey, userAgent: 'smtping-apify/1.1.0' });
+const client = new Smtping({ apiKey, userAgent: 'smtping-apify/1.2.0' });
 
 if (mode !== 'verify') {
   // Offline and catch-all: one row per input line with the API fields unchanged (no band, no action).
@@ -102,12 +103,17 @@ try {
   if (list.length >= bulkThreshold) {
     const job = await client.bulk.create(list);
     log.info('Bulk job created', { jobId: job.jobId });
-    await Actor.setStatusMessage(`Bulk job ${job.jobId} running`);
+    await Actor.setStatusMessage(`Bulk job ${job.jobId} submitted, ${list.length.toLocaleString('en-US')} addresses`);
+    let lastMessage = '';
     results = await client.bulk.wait(job.jobId, {
       timeout: 355 * 60000,
       onProgress: (s) => {
-        const pct = s.progress ?? (s.processedEmails && s.totalEmails ? Math.round((100 * s.processedEmails) / s.totalEmails) : null);
-        if (pct != null) Actor.setStatusMessage(`Verifying: ${pct}%`);
+        // "400 of 1,000 verified, 600 left" from the API counts; falls back to the list size, then to the percentage.
+        const message = progressMessage(s, list.length);
+        if (message === lastMessage) return;
+        lastMessage = message;
+        log.info(message);
+        Promise.resolve(Actor.setStatusMessage(message)).catch(() => {});
       },
     });
   } else {

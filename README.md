@@ -19,7 +19,7 @@ The Actor is free. Verifications use credits on your SMTPing account.
 2. Paste the key, then paste your addresses or a public CSV/TXT URL.
 3. Choose which rows to keep and click **Start**.
 
-From 50 addresses, the Actor submits one bulk job (up to 100,000 per run) and shows live progress.
+From 50 addresses, the Actor submits one bulk job (up to 100,000 per run) and shows live progress in the run status, for example "400 of 1,000 verified, 600 left", or the queue position while the job waits to start.
 
 ## Modes
 
