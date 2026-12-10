@@ -23,8 +23,10 @@ test('no counts at all falls back to the percentage, then to a plain message', (
 });
 
 test('queued jobs show the queue position when there is one', () => {
-  assert.equal(progressMessage({ status: 'Queued', queuePosition: 3, processedEmails: 0, totalEmails: 1000 }, 1000), 'Queued, position 3');
-  assert.equal(progressMessage({ status: 'Ready', queuePosition: null }, 1000), 'Queued, starting soon');
+  assert.equal(progressMessage({ status: 'Preparing', queuePosition: 3, processedEmails: 0, totalEmails: 1000 }, 1000), 'Preparing, position 3');
+  assert.equal(progressMessage({ status: 'Preparing', queuePosition: null }, 1000), 'Preparing, starting soon');
+  assert.equal(progressMessage({ status: 'Queued', queuePosition: 2 }, 1000), 'Preparing, position 2'); // older API
+  assert.equal(progressMessage({ status: 'Paused' }, 1000), 'Paused');
 });
 
 test('succeeded job reads all verified, nothing left', () => {
