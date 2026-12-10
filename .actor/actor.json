@@ -3,7 +3,7 @@
   "name": "email-verifier",
   "title": "Email Verifier | 14 Verdicts, Spamtrap Detection | $0.15/1k",
   "description": "Email verification against 150M spamtraps, 70M complainers, 1M spambots and bot clickers, 3,500+ disposable domains monitored daily. 14 verdicts incl. catch-all, no-reply and risky legacy. From $0.15/1k, unknown results free. Bring your own SMTPing API key.",
-  "version": "1.1",
+  "version": "1.2",
   "buildTag": "latest",
   "meta": { "templateId": "js-empty" },
   "input": "./input_schema.json",
