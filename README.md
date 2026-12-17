@@ -15,12 +15,15 @@ It also finds what a valid/invalid check never shows: **spamtraps, complainers, 
 
 | Result | Addresses |
 | --- | --- |
-| Final verdict, valid or invalid | **1,882 (68%)** |
+| **Resolved: valid, invalid or risky** | **2,038 (74%)** |
+| of which valid | 317 |
+| of which invalid | 1,565 |
+| of which risky, with a recommended action | 156 |
 | Kept as catch-all, not proven | 685 (25%) |
-| Risky, the mail server gave no usable answer | 156 (6%) |
 | Unknown, not charged | **33 (1%)** |
 
-**1,135 addresses on catch-all domains got a final verdict**: 213 valid and 922 invalid. That is 62% of the catch-all addresses of this list.
+- **Catch-all domains: 1,135 addresses got a final verdict**, 213 valid and 922 invalid. That is 62% of the catch-all addresses of this list.
+- **Security gateways: 698 of 1,153 addresses resolved (61%)**, 202 valid, 485 invalid and 11 risky, behind Proofpoint, Mimecast, Barracuda, Cisco, Trend Micro and similar filters.
 
 ## What you get that a basic verifier does not give
 
