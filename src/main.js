@@ -2,35 +2,7 @@ import { Actor, log } from 'apify';
 import Smtping, { isEmail, AuthenticationError, InsufficientCreditsError } from '@smtping/sdk';
 import { MODES, isDomain, runOffline, runCatchall, summarize } from './modes.js';
 import { progressMessage } from './progress.js';
-
-// Verdict map, aligned with https://smtping.com/docs#result
-const VERDICTS = {
-  valid:          ['safe', 'Send'],
-  alias:          ['safe', 'Send, privacy alias forwarding to a real mailbox'],
-  catchall:       ['judgement', 'Send to engaged contacts only, exclude from cold outreach'],
-  valid_catchall: ['safe', 'Send, catch-all domain but this address was confirmed'],
-  unknown:        ['judgement', 'No usable answer, retry in a few hours (not charged)'],
-  risky_legacy:   ['judgement', 'Old email domain, mailbox not confirmed and probably dead: engaged contacts only'],
-  invalid:        ['do_not_send', 'Remove, will bounce'],
-  spamtrap:       ['do_not_send', 'Remove immediately, spamtrap'],
-  disposable:     ['do_not_send', 'Remove, throwaway address'],
-  blacklisted:    ['do_not_send', 'Remove, domain on blocklists'],
-  complainer:     ['do_not_send', 'Remove, history of spam complaints'],
-  spambot:        ['do_not_send', 'Remove, automated clicker'],
-  inbox_full:     ['do_not_send', 'Remove, mailbox over quota, will bounce'],
-  no_reply:       ['do_not_send', 'Remove, no-reply address that never reads mail'],
-  typo:           ['do_not_send', 'Remove or correct, misspelled domain'],
-};
-const SERVER_BANDS = { safe: 'safe', judgement: 'judgement', avoid: 'do_not_send' };
-const classify = (r) => {
-  const s = String(r.status || '').toLowerCase().replace(/-/g, '_');
-  const key = s === 'catch_all' ? 'catchall' : s;
-  const [band, action] = VERDICTS[key] || (s === 'error' ? ['error', 'Request failed, retry'] : ['judgement', 'Review manually']);
-  // The API decides the band (it may move an address, e.g. a mistyped domain); the map above is the fallback and gives the action.
-  const server = SERVER_BANDS[r.band];
-  if (!server || server === band) return { ...r, band, action };
-  return { ...r, band: server, action: r.didYouMean ? `Check the domain, did you mean ${r.didYouMean}` : 'Review manually' };
-};
+import { classify } from './verdicts.js';
 
 await Actor.init();
 
@@ -64,7 +36,7 @@ const list = [...new Set(raw.map((e) => String(e || '').trim().toLowerCase()).fi
 if (!list.length) await Actor.fail(mode === 'catchall' ? 'No valid email address or domain found in the input.' : 'No valid email address found in the input.');
 log.info(`${list.length} unique ${mode === 'catchall' ? 'addresses or domains' : 'addresses'} to check (mode: ${mode})`);
 
-const client = new Smtping({ apiKey, userAgent: 'smtping-apify/1.2.0' });
+const client = new Smtping({ apiKey, userAgent: 'smtping-apify/1.3.0' });
 
 if (mode !== 'verify') {
   // Offline and catch-all: one row per input line with the API fields unchanged (no band, no action).
