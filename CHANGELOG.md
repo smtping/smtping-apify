@@ -7,7 +7,7 @@
 - New row fields, shown in the Results view:
   - `catchAllDomain` (`yes`, `no`, `unknown`): whether the domain accepts every address. `catchAllResolved` (true or false): whether the domain is catch-all and the address still got a clear verdict, valid or invalid. Both are missing or null on older results, which means "not known".
 - New counts in `SUMMARY`: `catchAllResolvedValid` and `catchAllResolvedInvalid`, already included in the valid and invalid counts. Left out when not known.
-- `valid_catchall` is retired: the API no longer returns it. These addresses are now `valid` with `catchAllResolved` true. Older results that still carry it are read as before, in the safe band. There are 14 verdicts in total.
+- `valid_catchall` is retired: the API no longer returns it. Such an address is now `catchall` (judgement band) when it could not be confirmed, or `valid` or `invalid` with `catchAllResolved` true when it was. Older results that still carry it are read as before, in the safe band. There are 14 verdicts in total.
 - No input was removed or renamed.
 
 ## 1.2.0 (2026-12-10)
