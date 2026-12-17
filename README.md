@@ -1,17 +1,60 @@
-# SMTPing Email Verifier: 14 verdicts, from $0.15 per 1,000
+# SMTPing Email Verifier: catch-all domains and security gateways resolved, 14 verdicts, from $0.15 per 1,000
 
-Verify and clean email lists before you send. Most verifiers stop at valid, invalid and catch-all. SMTPing also flags **spamtraps, complainers, spambots, blacklisted domains and disposables**, the addresses that pass a basic SMTP check and still damage your sender reputation.
+**Get a clear answer where most email verifiers stop.** Two kinds of addresses usually come back as "catch-all", "accept-all" or "unknown":
 
-The Actor is free. Verifications use credits on your SMTPing account.
+1. **Catch-all domains**, which accept every address, real or not.
+2. **Companies protected by a secure email gateway (SEG)** such as Proofpoint, Mimecast, Barracuda, Cisco Secure Email, Trend Micro or Symantec, which hide the real mailbox behind a filter.
+
+These are often the best B2B contacts on a list. SMTPing keeps working on them and gives many of them a final **valid** or **invalid**. What cannot be proven is labelled honestly, never sold to you as valid.
+
+It also finds what a valid/invalid check never shows: **spamtraps, complainers, spambots, blacklisted domains and disposable addresses**.
+
+### Measured on a hard list
+
+2,756 B2B addresses that an earlier check had left as catch-all or unknown (December 2026):
+
+| Result | Addresses |
+| --- | --- |
+| Final verdict, valid or invalid | **1,882 (68%)** |
+| Kept as catch-all, not proven | 685 (25%) |
+| Risky, the mail server gave no usable answer | 156 (6%) |
+| Unknown, not charged | **33 (1%)** |
+
+**1,135 addresses on catch-all domains got a final verdict**: 213 valid and 922 invalid. That is 62% of the catch-all addresses of this list.
+
+## What you get that a basic verifier does not give
+
+| On your list | Basic SMTP check | SMTPing |
+| --- | --- | --- |
+| Catch-all domain | "catch-all", you decide alone | Valid or invalid for many of them, with `catchAllResolved: true` on the row |
+| Company behind Proofpoint, Mimecast, Barracuda, Cisco... | "unknown" or a false "valid" | Checked further, with a clear verdict when there is proof |
+| Mail server that refuses or blocks the check | "unknown", often charged | `risky`, with a recommended action |
+| DNS that did not answer this time | "unknown" | `unknown`, **free** |
+| Spamtrap that accepts mail | "valid" | `spamtrap`, do not send |
+| Person who reports mail as spam | "valid" | `complainer`, do not send |
+| Bot that opens and clicks everything | "valid" | `spambot`, do not send |
+| Old consumer domain (aol.fr, wanadoo.fr...) | "valid" or "unknown" | `risky_legacy`, engaged contacts only |
+| noreply@, donotreply@ | "valid" | `no_reply`, do not send |
+| gmial.com, hotmial.com | "invalid" | `typo`, so you can correct it |
+
+## Who uses it
+
+- **Cold email and sales teams**: clean leads scraped from Google Maps, LinkedIn or company sites before the first send, including the catch-all companies you would otherwise throw away.
+- **Agencies**: one run per client list, with a verdict and an action on every row.
+- **Newsletters and e-commerce**: remove spamtraps, complainers and full inboxes before a campaign.
+- **Developers and data teams**: add a verification step after any Apify scraper, through the API, a webhook, Make, Zapier or n8n.
 
 ## Why SMTPing
 
-- **Price.** From **$0.15 per 1,000** on the 1M pack, $0.38 per 1,000 on 100k. Credits never expire on pay-as-you-go.
-- **Unknown is free.** When we could not check an address this time, for example because its DNS did not answer, the result is `unknown` and you are not charged. Every other verdict costs 1 credit. Duplicates and rejected requests are free too.
-- **Largest risk databases.** 150M known spamtraps, 70M complainers, 1M spambots and bot clickers, 3,500+ disposable domains monitored daily.
+- **Catch-all resolved.** Each row says whether the domain is catch-all (`catchAllDomain`) and whether the address still got a clear verdict (`catchAllResolved`). The run summary counts them.
+- **Security gateways handled.** An acceptance by a filter is not a proof that the mailbox exists, so it is never reported as valid on that basis alone.
+- **Large risk databases.** 150M known spamtraps, 70M complainers, 2M+ spambots and bot clickers, 3,500+ disposable domains monitored daily.
+- **Fair billing.** From **$0.15 per 1,000** on the 1M pack, $0.38 per 1,000 on 100k. Pay-as-you-go credits never expire. `unknown`, duplicates and rejected requests are free.
 - **25 free credits every day** on every account, no card required.
-- **Rich verdicts.** 14 verdicts in 3 groups, each with a recommended action, plus free-provider, role-account and typo flags.
-- **No email is sent.** The SMTP conversation stops before any message is transmitted.
+- **A decision, not only a status.** 14 verdicts in 3 groups (safe, judgement, do_not_send), each with a recommended action, plus free-provider, role-account and typo flags.
+- **No email is sent.** Nobody on your list receives anything.
+
+The Actor itself is free. Verifications use the credits of your SMTPing account.
 
 ## How to use
 
@@ -109,7 +152,7 @@ A catch-all domain accepts every address, so most checkers stop there. SMTPing s
 
 Both are missing or null when the API does not know them.
 
-Real example, a 27,850-address B2B list: 150 spamtraps (0.5%), 76 complainers and 24 spambots, none of which a basic valid/invalid check would remove.
+Real example of the risk lists, on a 27,850-address B2B list: 150 spamtraps (0.5%), 76 complainers and 24 spambots, none of which a basic valid/invalid check would remove.
 
 ## Output
 
@@ -145,9 +188,36 @@ The `SUMMARY` record in the key-value store gives counts per group and per verdi
 | Bulk threshold | Size from which one bulk job is used (default 50, verify mode) |
 | Concurrency | Parallel single calls (default 5) |
 
+## Use it after another Actor
+
+1. Run your scraper (Google Maps, LinkedIn, company websites...).
+2. Export the emails, or give this Actor a public CSV or TXT link in **List URL**: it picks up every address it finds in the file.
+3. Set **Rows to keep** to `safe` for a list ready to send, or `safe_judgement` to review catch-all and risky addresses yourself.
+
+## FAQ
+
+### What is a catch-all resolved?
+An address on a domain that accepts everything, for which SMTPing still reached a clear verdict. `status` is then `valid` or `invalid` and `catchAllResolved` is true.
+
+### Are all catch-all addresses resolved?
+No. When nothing proves that the mailbox exists or not, the row stays `catchall`. We prefer an honest catch-all to a false valid.
+
+### What is the difference between risky and unknown?
+`risky`: we really tried and the mail server gave no usable answer (1 credit). `unknown`: we could not check this time, for example because the DNS did not answer (free, check again later).
+
+### Can I verify a domain without an address?
+Yes, with `mode: catchall`: one line per domain, 1 credit per domain, free when cached or unknown.
+
+### How many addresses can I verify in one run?
+Up to 100,000. From 50 addresses the Actor uses one bulk job and shows live progress.
+
+### Do I need an API key?
+Yes, a free one: create an account at [smtping.com](https://smtping.com), then copy the key from Dashboard > API. It is stored as a secret input.
+
 ## Links
 
 - Pricing: https://smtping.com/pricing
 - API docs and full verdict reference: https://smtping.com/docs
 - Node, Python and PHP SDKs, MCP server: https://smtping.com/docs
-- Blog: https://smtpedia.com
+- Support: support@smtping.com
+- Blog: [SMTPedia](https://smtpedia.com)
