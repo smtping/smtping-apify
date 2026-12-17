@@ -2,8 +2,13 @@
 
 ## 1.3.0 (2026-12-17)
 
-- New verdict `risky` (group `judgement`, 15 verdicts in total): We tried to check this mailbox, but its mail server could not be reached, refused our check, or accepted the address without any proof. It may exist or not. Kept by the `safe_judgement` filter. Charged like every verdict. Only unknown is free.
+- New verdict `risky` (group `judgement`): We tried to check this mailbox, but its mail server could not be reached, refused our check, or accepted the address without any proof. It may exist or not. Kept by the `safe_judgement` filter. Charged like every verdict. Only unknown is free.
 - `unknown` now only means that the address could not be checked this time. It stays free.
+- New row fields, shown in the Results view:
+  - `catchAllDomain` (`yes`, `no`, `unknown`): whether the domain accepts every address. `catchAllResolved` (true or false): whether the domain is catch-all and the address still got a clear verdict, valid or invalid. Both are missing or null on older results, which means "not known".
+- New counts in `SUMMARY`: `catchAllResolvedValid` and `catchAllResolvedInvalid`, already included in the valid and invalid counts. Left out when not known.
+- `valid_catchall` is retired: the API no longer returns it. These addresses are now `valid` with `catchAllResolved` true. Older results that still carry it are read as before, in the safe band. There are 14 verdicts in total.
+- No input was removed or renamed.
 
 ## 1.2.0 (2026-12-10)
 

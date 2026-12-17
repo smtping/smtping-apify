@@ -11,6 +11,8 @@
           "band",
           "action",
           "statusDescription",
+          "catchAllDomain",
+          "catchAllResolved",
           "isFreeDomain",
           "isRoleBasedDomain",
           "isTypos",
@@ -38,6 +40,14 @@
           },
           "statusDescription": {
             "label": "Detail",
+            "format": "text"
+          },
+          "catchAllDomain": {
+            "label": "Catch-all domain",
+            "format": "text"
+          },
+          "catchAllResolved": {
+            "label": "Catch-all resolved",
             "format": "text"
           },
           "isFreeDomain": {

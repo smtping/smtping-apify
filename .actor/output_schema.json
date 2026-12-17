@@ -11,7 +11,7 @@
     "summary": {
       "type": "string",
       "title": "Summary",
-      "description": "Counts per group and per verdict.",
+      "description": "Counts per group and per verdict, and catch-all resolved.",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
     }
   }

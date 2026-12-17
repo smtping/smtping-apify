@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classify } from '../src/verdicts.js';
+import { classify, catchAllResolvedCounts } from '../src/verdicts.js';
 
 test('risky is in the judgement group, like catchall and risky_legacy', () => {
   for (const status of ['risky', 'catchall', 'catch_all', 'risky_legacy', 'unknown']) {
@@ -28,4 +28,28 @@ test('a verdict this version does not know is kept for review', () => {
   assert.deepEqual(classify({ status: 'brand_new' }), { status: 'brand_new', band: 'judgement', action: 'Review manually' });
   assert.equal(classify({ status: 'brand_new', band: 'safe' }).band, 'safe');
   assert.equal(classify({ status: 'error' }).band, 'error');
+});
+
+test('the retired valid_catchall is still read, in the safe group', () => {
+  assert.equal(classify({ status: 'valid_catchall' }).band, 'safe');
+  assert.equal(classify({ status: 'valid_catchall', band: 'safe' }).action, 'Send');
+});
+
+test('the catch-all facts pass through, and stay absent or null when not known', () => {
+  const row = classify({ status: 'valid', band: 'safe', catchAllDomain: 'yes', catchAllResolved: true });
+  assert.equal(row.catchAllDomain, 'yes');
+  assert.equal(row.catchAllResolved, true);
+  assert.equal('catchAllResolved' in classify({ status: 'valid' }), false);
+  assert.equal(classify({ status: 'valid', catchAllResolved: null }).catchAllResolved, null);
+});
+
+test('catch-all resolved counts, left out when no row says it', () => {
+  assert.deepEqual(catchAllResolvedCounts([{ status: 'valid' }, { status: 'invalid', catchAllResolved: null }]), {});
+  assert.deepEqual(catchAllResolvedCounts([{ status: 'valid', catchAllResolved: false }]), { catchAllResolvedValid: 0, catchAllResolvedInvalid: 0 });
+  assert.deepEqual(catchAllResolvedCounts([
+    { status: 'valid', catchAllResolved: true },
+    { status: 'invalid', catchAllResolved: true },
+    { status: 'invalid', catchAllResolved: true },
+    { status: 'catchall', catchAllResolved: false },
+  ]), { catchAllResolvedValid: 1, catchAllResolvedInvalid: 2 });
 });

@@ -1,4 +1,4 @@
-# SMTPing Email Verifier: 15 verdicts, from $0.15 per 1,000
+# SMTPing Email Verifier: 14 verdicts, from $0.15 per 1,000
 
 Verify and clean email lists before you send. Most verifiers stop at valid, invalid and catch-all. SMTPing also flags **spamtraps, complainers, spambots, blacklisted domains and disposables**, the addresses that pass a basic SMTP check and still damage your sender reputation.
 
@@ -10,7 +10,7 @@ The Actor is free. Verifications use credits on your SMTPing account.
 - **Unknown is free.** When we could not check an address this time, for example because its DNS did not answer, the result is `unknown` and you are not charged. Every other verdict costs 1 credit. Duplicates and rejected requests are free too.
 - **Largest risk databases.** 150M known spamtraps, 70M complainers, 1M spambots and bot clickers, 3,500+ disposable domains monitored daily.
 - **25 free credits every day** on every account, no card required.
-- **Rich verdicts.** 15 verdicts in 3 groups, each with a recommended action, plus free-provider, role-account and typo flags.
+- **Rich verdicts.** 14 verdicts in 3 groups, each with a recommended action, plus free-provider, role-account and typo flags.
 - **No email is sent.** The SMTP conversation stops before any message is transmitted.
 
 ## How to use
@@ -27,7 +27,7 @@ The `mode` input picks what the Actor does. The default is `verify`, the full ve
 
 | Mode | What it does | Credits |
 | --- | --- | --- |
-| `verify` (default) | Full verification, one of 15 verdicts per address | 1 per address, free when unknown |
+| `verify` (default) | Full verification, one of 14 verdicts per address | 1 per address, free when unknown |
 | `offline` | No SMTP connection: checks the address against our lists (syntax, MX, spamtrap, complainer, blacklist, spambot, disposable, typo, role) and earlier verifications | 1 for a reject or an earlier verdict, free when unknown |
 | `catchall` | Tells whether the domain accepts every address. Each domain is checked once and every row of that domain gets its answer. Lines may be addresses or bare domains | 1 per domain, free when cached or unknown |
 
@@ -76,13 +76,12 @@ Catch-all row (the input address is added as `email`, null for a bare domain):
 | --- | --- |
 | `valid` | Mailbox exists and accepts mail |
 | `alias` | Privacy alias forwarding to a real mailbox |
-| `valid_catchall` | Catch-all domain, but our checks confirmed this address |
 
 ### judgement: decide per campaign
 
 | Verdict | Meaning | Recommended action |
 | --- | --- | --- |
-| `catchall` | Domain accepts every address, this mailbox cannot be confirmed | Send to engaged contacts, exclude from cold outreach |
+| `catchall` | The domain accepts every address and this one could not be confirmed | Send carefully, in small batches |
 | `risky` | We tried to check this mailbox, but its mail server could not be reached, refused our check, or accepted the address without any proof. It may exist or not. | Send only to people who opened or clicked recently, in small batches. Charged like every verdict. Only unknown is free. |
 | `unknown` | We could not check this address this time, for example because its DNS did not answer | Check it again later; not charged |
 | `risky_legacy` | Old email domain few people still use (aol.fr, wanadoo.fr...); the mailbox could not be confirmed and most are dead | Send to recently engaged contacts only; charged |
@@ -101,6 +100,15 @@ Catch-all row (the input address is added as `email`, null for a bare domain):
 | `no_reply` | No-reply address (noreply@, donotreply@...): nobody reads it |
 | `typo` | Misspelled domain (gmial.com); correct it or remove |
 
+### Catch-all resolved
+
+A catch-all domain accepts every address, so most checkers stop there. SMTPing still gives many of these addresses a clear answer, valid or invalid: we call them catch-all resolved. The ones that stay Catch-all could not be confirmed.
+
+- `catchAllDomain`: `yes`, `no` or `unknown`. Whether the domain accepts every address.
+- `catchAllResolved`: true when the domain is catch-all and the address still got a clear verdict, valid or invalid.
+
+Both are missing or null when the API does not know them.
+
 Real example, a 27,850-address B2B list: 150 spamtraps (0.5%), 76 complainers and 24 spambots, none of which a basic valid/invalid check would remove.
 
 ## Output
@@ -114,6 +122,8 @@ In `verify` mode, one dataset row per address:
   "band": "safe",
   "action": "Send",
   "statusDescription": "safe to send",
+  "catchAllDomain": "no",
+  "catchAllResolved": false,
   "isFreeDomain": false,
   "isRoleBasedDomain": false,
   "isTypos": false,
@@ -121,7 +131,7 @@ In `verify` mode, one dataset row per address:
 }
 ```
 
-The `SUMMARY` record in the key-value store gives counts per group and per verdict. Export as CSV, JSON or Excel from the Output tab, or connect Make, Zapier or n8n.
+The `SUMMARY` record in the key-value store gives counts per group and per verdict, plus `catchAllResolvedValid` and `catchAllResolvedInvalid` when known (already included in the valid and invalid counts: do not add them). Export as CSV, JSON or Excel from the Output tab, or connect Make, Zapier or n8n.
 
 ## Input
 

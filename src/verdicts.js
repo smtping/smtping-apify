@@ -4,8 +4,7 @@
 const VERDICTS = {
   valid:          ['safe', 'Send'],
   alias:          ['safe', 'Send, privacy alias forwarding to a real mailbox'],
-  catchall:       ['judgement', 'Send to engaged contacts only, exclude from cold outreach'],
-  valid_catchall: ['safe', 'Send, catch-all domain but this address was confirmed'],
+  catchall:       ['judgement', 'Send carefully, in small batches'],
   risky:          ['judgement', 'Send only to people who opened or clicked recently, in small batches'],
   unknown:        ['judgement', 'Could not be checked this time, check it again later (not charged)'],
   risky_legacy:   ['judgement', 'Old email domain, mailbox not confirmed and probably dead: engaged contacts only'],
@@ -18,6 +17,8 @@ const VERDICTS = {
   inbox_full:     ['do_not_send', 'Remove, mailbox over quota, will bounce'],
   no_reply:       ['do_not_send', 'Remove, no-reply address that never reads mail'],
   typo:           ['do_not_send', 'Remove or correct, misspelled domain'],
+  // Retired: the API no longer returns it. Kept so an older result stays in the safe group.
+  valid_catchall: ['safe', 'Send'],
 };
 const SERVER_BANDS = { safe: 'safe', judgement: 'judgement', avoid: 'do_not_send' };
 export const classify = (r) => {
@@ -30,3 +31,11 @@ export const classify = (r) => {
   if (!server || server === band) return { ...r, band, action };
   return { ...r, band: server, action: r.didYouMean ? `Check the domain, did you mean ${r.didYouMean}` : 'Review manually' };
 };
+
+// Catch-all resolved counts for the SUMMARY record, or {} when no row says it (not known is never 0).
+// They are included in the valid and invalid counts, never added to a total.
+export function catchAllResolvedCounts(rows) {
+  if (!rows.some((r) => typeof r.catchAllResolved === 'boolean')) return {};
+  const count = (status) => rows.filter((r) => r.catchAllResolved === true && r.status === status).length;
+  return { catchAllResolvedValid: count('valid'), catchAllResolvedInvalid: count('invalid') };
+}
