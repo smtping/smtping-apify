@@ -2,7 +2,7 @@ import { Actor, log } from 'apify';
 import Smtping, { isEmail, AuthenticationError, InsufficientCreditsError } from '@smtping/sdk';
 import { MODES, isDomain, runOffline, runCatchall, summarize } from './modes.js';
 import { progressMessage } from './progress.js';
-import { classify } from './verdicts.js';
+import { classify, catchAllResolvedCounts } from './verdicts.js';
 
 await Actor.init();
 
@@ -103,6 +103,7 @@ for (const r of results) {
   summary[r.band] = (summary[r.band] || 0) + 1;
   summary.byStatus[r.status] = (summary.byStatus[r.status] || 0) + 1;
 }
+Object.assign(summary, catchAllResolvedCounts(results));
 
 const kept = results.filter(keep);
 await Actor.pushData(kept);
