@@ -9,21 +9,9 @@ These are often the best B2B contacts on a list. SMTPing keeps working on them a
 
 It also finds what a valid/invalid check never shows: **spamtraps, complainers, spambots, blacklisted domains and disposable addresses**.
 
-### Measured on a hard list
+### Catch-all and SEG verdict resolution
 
-2,756 B2B addresses that an earlier check had left as catch-all or unknown (December 2026):
-
-| Result | Addresses |
-| --- | --- |
-| **Resolved: valid, invalid or risky** | **2,038 (74%)** |
-| of which valid | 317 |
-| of which invalid | 1,565 |
-| of which risky, with a recommended action | 156 |
-| Kept as catch-all, not proven | 685 (25%) |
-| Unknown, not charged | **33 (1%)** |
-
-- **Catch-all domains: 1,135 addresses got a final verdict**, 213 valid and 922 invalid. That is 62% of the catch-all addresses of this list.
-- **Security gateways: 698 of 1,153 addresses resolved (61%)**, 202 valid, 485 invalid and 11 risky, behind Proofpoint, Mimecast, Barracuda, Cisco, Trend Micro and similar filters.
+SMTPing resolves verdicts on catch-all domains and behind secure email gateways (SEG), including silent catch-all emails: many addresses get a final `valid` or `invalid` where other verifiers answer "catch-all" or "unknown".
 
 ## What you get that a basic verifier does not give
 
@@ -154,8 +142,6 @@ A catch-all domain accepts every address, so most checkers stop there. SMTPing s
 - `catchAllResolved`: true when the domain is catch-all and the address still got a clear verdict, valid or invalid.
 
 Both are missing or null when the API does not know them.
-
-Real example of the risk lists, on a 27,850-address B2B list: 150 spamtraps (0.5%), 76 complainers and 24 spambots, none of which a basic valid/invalid check would remove.
 
 ## Output
 
