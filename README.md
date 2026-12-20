@@ -53,7 +53,7 @@ The Actor itself is free. Verifications use the credits of your SMTPing account.
 2. Paste the key, then paste your addresses or a public CSV/TXT URL.
 3. Choose which rows to keep and click **Start**.
 
-From 50 addresses, the Actor submits one bulk job (up to 100,000 per run) and shows live progress in the run status, for example "400 of 1,000 verified, 600 left", or the queue position while the job waits to start.
+From 50 addresses, the Actor submits one bulk job and shows live progress in the run status, for example "400 of 1,000 verified, 600 left", or the queue position while the job waits to start.
 
 ## Modes
 
@@ -196,9 +196,6 @@ No. When nothing proves that the mailbox exists or not, the row stays `catchall`
 
 ### Can I verify a domain without an address?
 Yes, with `mode: catchall`: one line per domain, 1 credit per domain, free when cached or unknown.
-
-### How many addresses can I verify in one run?
-Up to 100,000. From 50 addresses the Actor uses one bulk job and shows live progress.
 
 ### Do I need an API key?
 Yes, a free one: create an account at [smtping.com](https://smtping.com), then copy the key from Dashboard > API. It is stored as a secret input.
