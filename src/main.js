@@ -2,6 +2,7 @@ import { Actor, log } from 'apify';
 import Smtping, { isEmail, AuthenticationError, InsufficientCreditsError } from '@smtping/sdk';
 import { MODES, isDomain, runOffline, runCatchall, summarize } from './modes.js';
 import { progressMessage } from './progress.js';
+import { addressOf, decodeText, extractEmails } from './emails.js';
 import { classify, catchAllResolvedCounts } from './verdicts.js';
 
 await Actor.init();
@@ -20,14 +21,13 @@ const {
 if (!apiKey) await Actor.fail('Missing SMTPing API key. Get one at https://smtping.com/pricing');
 if (!MODES.includes(mode)) await Actor.fail(`Unknown mode "${mode}". Use one of: ${MODES.join(', ')}`);
 
-const EMAIL_RE = /[^\s,;<>"']+@[^\s,;<>"']+\.[a-z]{2,}/gi;
-let raw = [...emails];
+let raw = emails.map(addressOf);
 
 if (fileUrl) {
   log.info('Downloading list', { fileUrl });
   const res = await fetch(fileUrl);
   if (!res.ok) await Actor.fail(`Could not download list: HTTP ${res.status}`);
-  raw = raw.concat((await res.text()).match(EMAIL_RE) || []);
+  raw = raw.concat(extractEmails(decodeText(new Uint8Array(await res.arrayBuffer()))));
 }
 
 // In catchall mode a line may also be a bare domain.
@@ -36,7 +36,7 @@ const list = [...new Set(raw.map((e) => String(e || '').trim().toLowerCase()).fi
 if (!list.length) await Actor.fail(mode === 'catchall' ? 'No valid email address or domain found in the input.' : 'No valid email address found in the input.');
 log.info(`${list.length} unique ${mode === 'catchall' ? 'addresses or domains' : 'addresses'} to check (mode: ${mode})`);
 
-const client = new Smtping({ apiKey, userAgent: 'smtping-apify/1.3.0' });
+const client = new Smtping({ apiKey, userAgent: 'smtping-apify/1.3.1' });
 
 if (mode !== 'verify') {
   // Offline and catch-all: one row per input line with the API fields unchanged (no band, no action).

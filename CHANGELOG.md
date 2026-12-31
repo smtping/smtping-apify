@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (all actors)
+
+- Every address of the file is read as it is written: `o'brien@example.com` was read as `brien@example.com`. Addresses with accents or an international domain, `mailto:` links, addresses separated by `|`, and UTF-16 files (Excel "Unicode text") are read too.
+- `Jo <jo@example.com>` in the emails field is read as `jo@example.com`.
+- The four checkers say how many addresses were left out above 100,000. They used to leave them out without a message.
+
 ## 1.3.0 (2026-12-17)
 
 - New verdict `risky` (group `judgement`): We tried to check this mailbox, but its mail server could not be reached, refused our check, or accepted the address without any proof. It may exist or not. Kept by the `safe_judgement` filter. Charged like every verdict. Only unknown is free.
