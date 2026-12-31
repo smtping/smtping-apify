@@ -1,5 +1,6 @@
 import { Actor, log } from 'apify';
 import Smtping, { isEmail, AuthenticationError, InsufficientCreditsError } from '@smtping/sdk';
+import { addressOf, decodeText, extractEmails } from './emails.js';
 
 const CHECK = 'complainer';
 const BATCH = 1000;
@@ -8,18 +9,19 @@ await Actor.init();
 const { apiKey, emails = [], fileUrl, outputFilter = 'all' } = (await Actor.getInput()) || {};
 if (!apiKey) await Actor.fail('Missing SMTPing API key. Get one free at https://app.smtping.com');
 
-const EMAIL_RE = /[^\s,;<>"']+@[^\s,;<>"']+\.[a-z]{2,}/gi;
-let raw = [...emails];
+let raw = emails.map(addressOf);
 if (fileUrl) {
   const res = await fetch(fileUrl);
   if (!res.ok) await Actor.fail(`Could not download list: HTTP ${res.status}`);
-  raw = raw.concat((await res.text()).match(EMAIL_RE) || []);
+  raw = raw.concat(extractEmails(decodeText(new Uint8Array(await res.arrayBuffer()))));
 }
-const list = [...new Set(raw.map((e) => String(e || '').trim().toLowerCase()).filter(isEmail))].slice(0, 100000);
+const list = [...new Set(raw.map((e) => String(e || '').trim().toLowerCase()).filter(isEmail))];
+const left = list.splice(100000).length;
+if (left) log.warning(`Only the first 100,000 addresses are checked. ${left} addresses were left out: put them in another run.`);
 if (!list.length) await Actor.fail('No valid email address found in the input.');
 log.info(`${list.length} unique addresses to check for ${CHECK}`);
 
-const client = new Smtping({ apiKey, userAgent: 'smtping-apify-complainer/1.0.0' });
+const client = new Smtping({ apiKey, userAgent: 'smtping-apify-complainer/1.0.1' });
 let matched = 0, done = 0;
 try {
   for (let i = 0; i < list.length; i += BATCH) {
